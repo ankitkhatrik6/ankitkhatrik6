@@ -1,4 +1,26 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/market/profile-light.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/market/profile-dark.svg" />
+    <img src="assets/market/profile-dark.svg" alt="Ankit's live GitHub activity stock terminal" width="100%" />
+  </picture>
+</div>
+
+<p align="center">
+  <a href="https://github.com/ankitkhatrik6?tab=repositories">PORTFOLIO</a> ·
+  <a href="https://github.com/ankitkhatrik6?tab=activity">ACTIVITY</a> ·
+  <a href="https://github.com/ankitkhatrik6">GITHUB</a>
+</p>
+
+<details>
+  <summary>What moves the market?</summary>
+  <br />
+  Contributions become daily candles and volume. Public repository languages make up the sector allocation, while the holdings tape tracks active projects and their stars. GitHub Actions refreshes the artwork on pushes and every six hours.
+</details>
+
+---
+
+<div align="center">
 
 <p align="center">
   <img src="https://media.giphy.com/media/Fx3VWDj00X8zXDDSLK/giphy.gif" width="215" alt="hi hi!! waving~"/>
