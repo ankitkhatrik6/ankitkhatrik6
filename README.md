@@ -1,78 +1,73 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/market/profile-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/market/profile-dark.svg" />
-  <img src="assets/market/profile-dark.svg" alt="$ANKIT listing profile with live GitHub market metrics" width="100%" />
-</picture>
+# Ankit Khatri KC
 
-<br />
+**Software developer building useful products, tools, and data projects.**
 
-`NEPSE / KATHMANDU` &nbsp;·&nbsp; `SYMBOL: $ANKIT` &nbsp;·&nbsp; `PAPER PORTFOLIO` &nbsp;·&nbsp; `OPEN SOURCE EQUITY`
+Kathmandu, Nepal · CSIT student · Open source
+
+[Website](https://ankitak.com.np) &nbsp;·&nbsp; [GitHub](https://github.com/ankitkhatrik6) &nbsp;·&nbsp; [Activity](https://github.com/ankitkhatrik6?tab=activity) &nbsp;·&nbsp; [Email](mailto:ankitkhatrik6@gmail.com)
 
 </div>
 
 ---
 
-## 01 / Price action
+## About
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/market/chart-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/market/chart-dark.svg" />
-  <img src="assets/market/chart-dark.svg" alt="Daily contribution candlesticks and volume for the last 90 sessions" width="100%" />
-</picture>
+I build across full-stack web, native Android, and developer tooling. Most projects start with a practical problem—often around Nepal, university workflows, or everyday software—and grow into tools other people can use.
 
-Candles map daily contribution activity against the previous session. The bars below show daily volume. This is a GitHub activity index, not a real share price.
+**Currently working on:** [AUREN](https://github.com/ankitkhatrik6/auren-apk), a native Android music player built with Kotlin and Jetpack Compose.
 
-## 02 / Holdings book
+## Selected work
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/market/holdings-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/market/holdings-dark.svg" />
-  <img src="assets/market/holdings-dark.svg" alt="Live public repository holdings with sectors, stars, and last activity" width="100%" />
-</picture>
+### [AUREN](https://github.com/ankitkhatrik6/auren-apk)
 
-The portfolio is made of shipped experiments, practical tools, and open source projects. Positions are ranked by their latest push; active, watch, and hold labels follow recent repository activity.
+A native Android music player designed to build a soundtrack for the journey. [View releases](https://github.com/ankitkhatrik6/auren-apk/releases)
 
-## 03 / Live ticker
+`Kotlin` · `Jetpack Compose` · `Android`
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/market/tape-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/market/tape-dark.svg" />
-  <img src="assets/market/tape-dark.svg" alt="Animated ticker tape of public projects and GitHub stars" width="100%" />
-</picture>
+### [KhajaPOS](https://github.com/ankitkhatrik6/KhajaPOS)
 
-## 04 / Sector exposure
+A restaurant point-of-sale, inventory, and billing system, with web and Linux desktop versions.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/market/sectors-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/market/sectors-dark.svg" />
-  <img src="assets/market/sectors-dark.svg" alt="Language sector allocation by source bytes across public repositories" width="100%" />
-</picture>
+`PHP` · `Laravel` · `MySQL / MariaDB`
 
-Allocation is calculated from the language bytes GitHub reports across public repositories. New code shifts the weights as the portfolio changes.
+### [nepsehub](https://github.com/ankitkhatrik6/nepsehub)
 
-## 05 / Volume desk
+A TypeScript library and CLI for real-time and historical Nepal Stock Exchange data, including quotes, market summaries, history, and movers. [npm](https://www.npmjs.com/package/nepsehub)
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/market/volume-light.svg" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/market/volume-dark.svg" />
-  <img src="assets/market/volume-dark.svg" alt="Weekly contribution volume over the last 26 weeks" width="100%" />
-</picture>
+`TypeScript` · `Node.js` · `CLI`
 
-## 06 / Investment thesis
+### [TU Coverify](https://github.com/ankitkhatrik6/tu-coverify)
 
-**Long horizon. Small, useful positions.** I’m a full stack developer and CSIT student in Kathmandu. My portfolio leans toward tools that solve specific problems: civic and campus utilities, developer tools, and experiments that are useful beyond a demo. TypeScript is the largest position; Python and other tools enter when the problem calls for them.
+Generates print-ready Tribhuvan University lab report covers and indexes with a live preview and exports to PDF, DOCX, PNG, JPG, and Typst.
 
-## 07 / Investor relations
+`TypeScript` · `Next.js` · `Typst`
 
-| Desk | Link |
-|:--|:--|
-| Full portfolio | [ankitak.com.np](https://ankitak.com.np) |
-| Project filings | [Public repositories](https://github.com/ankitkhatrik6?tab=repositories) |
-| Investor relations | [Email](mailto:ankitkhatrik6@gmail.com) |
-| Market activity | [GitHub activity](https://github.com/ankitkhatrik6?tab=activity) |
+### [LoveStream](https://github.com/ankitkhatrik6/LoveStream)
 
-<div align="center">
-  <sub>GitHub data · generated on pushes and every six hours · Kathmandu, Nepal</sub>
-</div>
+A private two-person YouTube watch party with synchronized playback, live chat, and peer-to-peer video calls. [Open app](https://lovestream.ankitak.com.np)
+
+`React` · `TypeScript` · `WebSockets` · `WebRTC`
+
+### [Nepal open data tools](https://github.com/ankitkhatrik6/nepgeo)
+
+[nepgeo](https://github.com/ankitkhatrik6/nepgeo) provides typed access to Nepal’s provinces, districts, local levels, wards, postal codes, and GeoJSON. The [TU scraper](https://github.com/ankitkhatrik6/tu-scraper) collects notices from nine official portals; [TU Notifier](https://github.com/ankitkhatrik6/tu-notifier) brings them to Discord.
+
+`TypeScript` · `GeoJSON` · `Node.js`
+
+## More projects
+
+- [sajilo-alert](https://github.com/ankitkhatrik6/sajilo-alert) — accessible, zero-dependency JavaScript alert utility. [npm](https://www.npmjs.com/package/sajilo-alert)
+- [tu-compiler](https://github.com/ankitkhatrik6/tu-compiler) — browser-based C/C++ programming and execution simulator for university lab work.
+- [8085-kit](https://github.com/ankitkhatrik6/8085-kit) — interactive 8085 trainer simulator with assembly, registers, and memory.
+- [GitHouse](https://github.com/ankitkhatrik6/GitHouse) — a stateless house visualization generated from GitHub activity.
+- [FlappyBird](https://github.com/ankitkhatrik6/FlappyBird) — a self-contained Python and Tkinter arcade game.
+
+## Tools I use
+
+**Languages** · TypeScript, JavaScript, Kotlin, PHP, Python, C/C++
+
+**Frameworks** · React, Next.js, Node.js, Laravel, Jetpack Compose
+
+**Other** · MySQL/MariaDB, WebSockets, WebRTC, Typst, GeoJSON
