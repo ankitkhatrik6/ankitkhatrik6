@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the live market-terminal SVGs used by the profile README."""
+"""Render the live stock-terminal panels for the GitHub profile README."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import datetime as dt
 import json
 import os
 import subprocess
-import urllib.error
 import urllib.request
 from collections import Counter
 from html import escape
@@ -16,41 +15,42 @@ from pathlib import Path
 USERNAME = "ankitkhatrik6"
 OUT = Path("assets/market")
 QUERY = """query($login:String!, $from:DateTime!, $to:DateTime!) {
-  user(login:$login) {
-    name login location followers { totalCount } repositories(privacy:PUBLIC, first:100, orderBy:{field:PUSHED_AT,direction:DESC}) {
-      totalCount nodes { name description url stargazerCount forkCount pushedAt primaryLanguage { name color }
-        languages(first:10, orderBy:{field:SIZE,direction:DESC}) { edges { size node { name color } } }
-      }
-    }
-    contributionsCollection(from:$from,to:$to) { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } }
+ user(login:$login) {
+  name login location followers { totalCount }
+  repositories(privacy:PUBLIC, first:100, orderBy:{field:PUSHED_AT,direction:DESC}) {
+   totalCount nodes { name description url stargazerCount forkCount pushedAt primaryLanguage { name color }
+    languages(first:10,orderBy:{field:SIZE,direction:DESC}) { edges { size node { name color } } }
+   }
   }
+  contributionsCollection(from:$from,to:$to) { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } }
+ }
 }"""
 
 
 def token() -> str:
     value = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if value:
-        return value
-    return subprocess.check_output(["gh", "auth", "token"], text=True).strip()
+    return value or subprocess.check_output(["gh", "auth", "token"], text=True).strip()
 
 
 def fetch() -> dict:
     today = dt.datetime.now(dt.timezone.utc).date()
     start = today - dt.timedelta(days=363)
-    payload = json.dumps({"query": QUERY, "variables": {"login": USERNAME,
-        "from": f"{start.isoformat()}T00:00:00Z", "to": f"{today.isoformat()}T23:59:59Z"}}).encode()
-    req = urllib.request.Request("https://api.github.com/graphql", payload,
-        {"Authorization": f"Bearer {token()}", "Content-Type": "application/json", "User-Agent": "profile-market-terminal"})
-    with urllib.request.urlopen(req, timeout=30) as response:
+    body = json.dumps({"query": QUERY, "variables": {"login": USERNAME,
+        "from": f"{start}T00:00:00Z", "to": f"{today}T23:59:59Z"}}).encode()
+    request = urllib.request.Request("https://api.github.com/graphql", body, {
+        "Authorization": f"Bearer {token()}", "Content-Type": "application/json",
+        "User-Agent": "profile-market-terminal"})
+    with urllib.request.urlopen(request, timeout=30) as response:
         result = json.load(response)
     if result.get("errors"):
         raise RuntimeError("GitHub API: " + "; ".join(e["message"] for e in result["errors"]))
-    if not result.get("data", {}).get("user"):
+    user = result.get("data", {}).get("user")
+    if not user:
         raise RuntimeError(f"GitHub user {USERNAME} was not found")
-    return result["data"]["user"]
+    return user
 
 
-def esc(value: object) -> str:
+def e(value: object) -> str:
     return escape(str(value), quote=True)
 
 
@@ -59,149 +59,189 @@ def short(value: str, limit: int) -> str:
     return value if len(value) <= limit else value[:limit - 1].rstrip() + "…"
 
 
-def build(user: dict, dark: bool) -> str:
-    bg, panel, line = ("#080d12", "#0d141c", "#1d2935") if dark else ("#f5f8fa", "#ffffff", "#d8e1e8")
-    fg, muted = ("#e6edf3", "#81909d") if dark else ("#14212b", "#61717d")
-    green, red, cyan, amber = "#38d996", "#ff657a", "#57c8ff", "#f5bd4f"
+def palette(dark: bool) -> dict[str, str]:
+    return ({"bg": "#080d12", "panel": "#0d141c", "line": "#1d2935", "fg": "#e6edf3", "muted": "#81909d"}
+            if dark else {"bg": "#f5f8fa", "panel": "#ffffff", "line": "#d8e1e8", "fg": "#14212b", "muted": "#61717d"}) | {
+                "green": "#38d996", "red": "#ff657a", "cyan": "#57c8ff", "amber": "#f5bd4f"}
+
+
+def frame(w: int, h: int, title: str, subtitle: str, dark: bool) -> tuple[list[str], dict[str, str]]:
+    c = palette(dark)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{e(title)}: {e(subtitle)}">',
+           f'<rect width="{w}" height="{h}" rx="18" fill="{c["bg"]}"/><rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="17.5" fill="none" stroke="{c["line"]}"/>',
+           f'<style>text{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}} .h{{font-size:12px;letter-spacing:1.7px;font-weight:700}} .muted{{fill:{c["muted"]}}} @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}} .tape{{animation:scroll 34s linear infinite}} @keyframes scroll{{to{{transform:translateX(var(--distance))}}}}</style>',
+           f'<text x="28" y="34" class="h" fill="{c["green"]}">◆ {e(title)}</text><text x="{w-28}" y="34" text-anchor="end" class="muted" font-size="11">{e(subtitle)}</text>',
+           f'<path d="M20 52H{w-20}" stroke="{c["line"]}"/>']
+    return svg, c
+
+
+def finish(svg: list[str]) -> str:
+    return "".join(svg + ["</svg>\n"])
+
+
+def contribution_data(user: dict) -> tuple[list[dict], list[dict], int]:
     calendar = user["contributionsCollection"]["contributionCalendar"]
-    days = [d for week in calendar["weeks"] for d in week["contributionDays"]]
-    days = days[-182:]
-    vals = [d["contributionCount"] for d in days]
-    maximum = max(vals, default=1) or 1
-    repos = user["repositories"]["nodes"]
-    languages: Counter[str] = Counter()
+    days = [day for week in calendar["weeks"] for day in week["contributionDays"]]
+    return days, calendar["weeks"], calendar["totalContributions"]
+
+
+def language_data(repos: list[dict]) -> tuple[Counter, dict[str, str]]:
+    sizes: Counter = Counter()
     colors: dict[str, str] = {}
     for repo in repos:
         for edge in (repo.get("languages") or {}).get("edges", []):
             name = edge["node"]["name"]
-            languages[name] += edge["size"]
-            colors[name] = edge["node"].get("color") or cyan
-    sectors = languages.most_common(5)
-    total_bytes = sum(languages.values()) or 1
-    total = calendar["totalContributions"]
-    stars = sum(r["stargazerCount"] for r in repos)
-    today = dt.datetime.now(dt.timezone.utc).date()
-    day_map = {d["date"]: d["contributionCount"] for d in days}
-    streak, best, run = 0, 0, 0
-    for d in days:
-        run = run + 1 if d["contributionCount"] else 0
-        best = max(best, run)
-    cursor = today
-    while day_map.get(cursor.isoformat(), 0):
-        streak += 1
-        cursor -= dt.timedelta(days=1)
-    if not streak and day_map.get(today.isoformat(), 0) == 0:
-        cursor = today - dt.timedelta(days=1)
-        while day_map.get(cursor.isoformat(), 0):
-            streak += 1
-            cursor -= dt.timedelta(days=1)
+            sizes[name] += edge["size"]
+            colors[name] = edge["node"].get("color") or "#57c8ff"
+    return sizes, colors
 
-    W, H = 1120, 760
-    out = [f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(user.get('name') or USERNAME)} GitHub activity stock terminal, {total} contributions this year">
-<rect width="1120" height="724" rx="22" fill="{bg}"/><rect x="1" y="1" width="1118" height="722" rx="21" fill="none" stroke="{line}"/>
-<style>text{{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}} .label{{font-size:11px;letter-spacing:1.7px;font-weight:700}} .num{{font-size:22px;font-weight:750}} .small{{font-size:12px}} .ticker{{animation:tape 32s linear infinite}} @keyframes tape{{to{{transform:translateX(var(--travel))}}}} @media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
-<rect x="1" y="1" width="1118" height="58" rx="21" fill="{panel}"/><path d="M1 58H1119" stroke="{line}"/>
-<circle cx="28" cy="30" r="5" fill="{green}"/><text x="45" y="35" fill="{fg}" font-size="13" font-weight="700">ANKIT / PERSONAL INDEX</text>
-<text x="603" y="35" fill="{muted}" font-size="11">GITHUB · {today.strftime('%d %b %Y').upper()}</text><text x="1083" y="35" text-anchor="end" fill="{green}" font-size="11" font-weight="700">● MARKET OPEN</text>
-<text x="34" y="91" fill="{muted}" class="label">$ANKIT</text><text x="34" y="124" fill="{fg}" font-size="25" font-weight="750">{esc(user.get('name') or USERNAME)}</text>
-<text x="34" y="148" fill="{muted}" font-size="12">{esc(user.get('location') or 'Open source · building in public')}</text>
-<text x="1083" y="98" text-anchor="end" fill="{muted}" class="label">CONTRIBUTIONS · 12M</text><text x="1083" y="131" text-anchor="end" fill="{green}" font-size="27" font-weight="750">{total:,}</text>
-<rect x="26" y="169" width="1068" height="349" rx="15" fill="{panel}" stroke="{line}"/>
-<text x="48" y="199" fill="{fg}" class="label">PRICE ACTION</text><text x="198" y="199" fill="{muted}" font-size="11">DAILY CONTRIBUTIONS · 26 WEEKS</text>
-<text x="1069" y="199" text-anchor="end" fill="{green}" font-size="11">● LIVE FROM CONTRIBUTION CALENDAR</text>
-''']
-    # Subtle chart grid and daily candlesticks. Each candle encodes activity vs the previous day.
-    chart_x, chart_y, chart_w, chart_h = 54, 224, 1012, 211
-    for j in range(4):
-        y = chart_y + j * chart_h / 3
-        out.append(f'<path d="M{chart_x} {y:.1f}H{chart_x+chart_w}" stroke="{line}" stroke-dasharray="3 7"/>')
-    count = len(days) or 1
-    step = chart_w / count
-    candle_w = max(2.1, min(6.0, step * .58))
-    previous = vals[0] if vals else 0
-    closes = []
-    for i, d in enumerate(days):
-        v = d["contributionCount"]
-        x = chart_x + i * step + step / 2
-        # Contribution intensity maps to a compact OHLC candle with a stable floor.
-        op = previous / maximum
-        cl = v / maximum
-        wick_top = chart_y + chart_h - max(op, cl) * (chart_h - 16)
-        wick_bottom = chart_y + chart_h - min(op, cl) * (chart_h - 16)
-        body_h = max(3, abs(cl - op) * (chart_h - 16))
-        body_y = min(wick_top, wick_bottom)
-        color = green if v >= previous else red
-        out.append(f'<path d="M{x:.1f} {wick_top:.1f}V{wick_bottom:.1f}" stroke="{color}" stroke-width="1.2" opacity=".85"/>')
-        out.append(f'<rect x="{x-candle_w/2:.1f}" y="{body_y:.1f}" width="{candle_w:.1f}" height="{body_h:.1f}" rx="1" fill="{color}"/>')
-        closes.append((x, chart_y + chart_h - cl * (chart_h - 16)))
-        previous = v
-    if len(closes) > 1:
-        points = " ".join(f"{x:.1f},{y:.1f}" for x, y in closes)
-        out.append(f'<polyline points="{points}" fill="none" stroke="{cyan}" stroke-width="1.2" opacity=".48"/>')
-    # Volume profile under the price chart.
-    volume_y, volume_h = 450, 34
-    out.append(f'<text x="54" y="{volume_y+49}" fill="{muted}" font-size="10">VOLUME</text>')
-    for i, v in enumerate(vals):
-        x = chart_x + i * step + step / 2
-        bh = max(1.5, (v / maximum) * volume_h)
-        color = green if i == 0 or v >= vals[i-1] else red
-        out.append(f'<rect x="{x-candle_w/2:.1f}" y="{volume_y+volume_h-bh:.1f}" width="{candle_w:.1f}" height="{bh:.1f}" rx=".7" fill="{color}" opacity=".72"/>')
-    for idx, label in ((0, "26W AGO"), (count // 2, "13W AGO"), (count - 1, "NOW")):
-        x = chart_x + idx * step
-        out.append(f'<text x="{x:.1f}" y="{volume_y+49}" fill="{muted}" font-size="10">{label}</text>')
-    # KPI strip.
-    kpis = [("UP DAYS IN A ROW", f"{streak} days", green), ("BEST RUN", f"{best} days", cyan),
-            ("PUBLIC HOLDINGS", f"{user['repositories']['totalCount']}", fg), ("COMMUNITY", f"{user['followers']['totalCount']} followers", amber), ("PORTFOLIO STARS", f"★ {stars}", amber)]
-    for i, (label, value, accent) in enumerate(kpis):
-        x = 34 + i * 211
-        out.append(f'<text x="{x}" y="{557}" fill="{muted}" class="label" font-size="9">{esc(label)}</text><text x="{x}" y="{586}" fill="{accent}" class="num">{esc(value)}</text>')
-        if i < 4:
-            out.append(f'<path d="M{x+187} 543V598" stroke="{line}"/>')
-    # Project ticker, duplicated once so the loop stays continuous.
-    out.append(f'<path d="M26 614H1094" stroke="{line}"/><text x="34" y="638" fill="{muted}" class="label">HOLDINGS TAPE</text>')
-    clip_id = "ticker-clip-dark" if dark else "ticker-clip-light"
-    out.append(f'<defs><clipPath id="{clip_id}"><rect x="34" y="646" width="1052" height="23" rx="3"/></clipPath></defs>')
-    tape = []
-    for repo in repos[:8]:
-        symbol = "".join(c for c in repo["name"].upper() if c.isalnum())[:7] or "REPO"
-        tape.append(f'{symbol}  ★{repo["stargazerCount"]}  {short(repo.get("description") or "active position", 24)}')
-    if not tape:
-        tape = ["OPEN SOURCE  ·  BUILDING IN PUBLIC"]
-    tape_text = "     ◆     ".join(tape)
-    tape_width = max(360, len(tape_text) * 7)
-    travel = tape_width + 100
-    out.append(f'<g clip-path="url(#{clip_id})"><g class="ticker" style="--travel:-{travel}px">')
-    for shift in (0, travel):
-        out.append(f'<text x="{34+shift}" y="662" fill="{cyan}" font-size="11">{esc(tape_text)}</text>')
-    out.append('</g></g>')
-    # Sector allocations from actual public repository language bytes.
-    out.append(f'<text x="34" y="699" fill="{fg}" class="label">SECTOR ALLOCATION</text>')
-    bx, by, bw = 34, 718, 1052
-    out.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="8" rx="4" fill="{line}"/>')
-    offset = 0
-    if sectors:
-        for name, size in sectors:
-            sw = bw * size / total_bytes
-            out.append(f'<rect x="{bx+offset:.2f}" y="{by}" width="{max(2,sw):.2f}" height="8" rx="4" fill="{esc(colors.get(name,cyan))}"/>')
-            offset += sw
-        for i, (name, size) in enumerate(sectors):
-            x = 34 + i * 211
-            pct = round(size / total_bytes * 100)
-            out.append(f'<circle cx="{x+4}" cy="749" r="4" fill="{esc(colors.get(name,cyan))}"/><text x="{x+15}" y="753" fill="{fg}" font-size="11">{esc(name)}</text><text x="{x+188}" y="753" text-anchor="end" fill="{muted}" font-size="11">{pct}%</text>')
-    else:
-        out.append(f'<text x="34" y="753" fill="{muted}" font-size="11">New holdings will appear as the portfolio grows.</text>')
-    out.append('</svg>')
-    return "".join(out)
+
+def make_about(user: dict, dark: bool) -> str:
+    days, _, annual = contribution_data(user)
+    repos = user["repositories"]["nodes"]
+    stars = sum(repo["stargazerCount"] for repo in repos)
+    c = palette(dark)
+    name = user.get("name") or USERNAME
+    location = user.get("location") or "Open source · building in public"
+    svg, c = frame(960, 190, "LISTING PROFILE · $ANKIT", "PERSONAL INDEX / GITHUB", dark)
+    svg.append(f'<text x="30" y="91" fill="{c["fg"]}" font-size="27" font-weight="750">{e(name)}</text><text x="30" y="116" fill="{c["muted"]}" font-size="12">{e(location)} · LONG-TERM BUILDER</text>')
+    stats = [("12M CONTRIBUTIONS", f"{annual:,}"), ("PUBLIC HOLDINGS", str(user["repositories"]["totalCount"])),
+             ("PORTFOLIO STARS", f"★ {stars}"), ("FOLLOWERS", str(user["followers"]["totalCount"]))]
+    for i, (label, value) in enumerate(stats):
+        x = 30 + i * 228
+        svg.append(f'<text x="{x}" y="155" fill="{c["muted"]}" font-size="10" letter-spacing="1">{e(label)}</text><text x="{x}" y="178" fill="{c["green"] if i == 0 else c["fg"]}" font-size="17" font-weight="700">{e(value)}</text>')
+    return finish(svg)
+
+
+def make_chart(user: dict, dark: bool) -> str:
+    days, _, annual = contribution_data(user)
+    days = days[-90:]
+    values = [day["contributionCount"] for day in days]
+    maximum = max(values, default=1) or 1
+    svg, c = frame(960, 390, "PRICE ACTION · ACTIVITY INDEX", "90 SESSIONS / CONTRIBUTIONS AS ACTIVITY PROXY", dark)
+    x0, y0, width, height = 38, 82, 884, 208
+    for i in range(4):
+        y = y0 + i * height / 3
+        svg.append(f'<path d="M{x0} {y:.1f}H{x0+width}" stroke="{c["line"]}" stroke-dasharray="3 7"/>')
+    step = width / max(1, len(days))
+    candle_w = max(3, min(7, step * .55))
+    previous = values[0] if values else 0
+    closes: list[tuple[float, float]] = []
+    for index, day in enumerate(days):
+        value = day["contributionCount"]
+        x = x0 + index * step + step / 2
+        op, cl = previous / maximum, value / maximum
+        top = y0 + height - max(op, cl) * (height - 10)
+        bottom = y0 + height - min(op, cl) * (height - 10)
+        color = c["green"] if value >= previous else c["red"]
+        svg.append(f'<path d="M{x:.1f} {top:.1f}V{bottom:.1f}" stroke="{color}"/><rect x="{x-candle_w/2:.1f}" y="{min(top,bottom):.1f}" width="{candle_w:.1f}" height="{max(3,abs(top-bottom)):.1f}" rx="1" fill="{color}"/>')
+        closes.append((x, y0 + height - cl * (height - 10)))
+        previous = value
+    if closes:
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in closes)
+        svg.append(f'<polyline points="{pts}" fill="none" stroke="{c["cyan"]}" stroke-width="1.1" opacity=".55"/>')
+    vy, vh = 310, 34
+    for i, value in enumerate(values):
+        x = x0 + i * step + step / 2
+        bar_h = max(1.5, vh * value / maximum)
+        color = c["green"] if i == 0 or value >= values[i-1] else c["red"]
+        svg.append(f'<rect x="{x-candle_w/2:.1f}" y="{vy+vh-bar_h:.1f}" width="{candle_w:.1f}" height="{bar_h:.1f}" rx=".8" fill="{color}" opacity=".75"/>')
+    svg.append(f'<text x="38" y="369" class="muted" font-size="10">90 SESSIONS AGO</text><text x="480" y="369" text-anchor="middle" class="muted" font-size="10">DAILY CONTRIBUTIONS · 12M TOTAL {annual:,}</text><text x="922" y="369" text-anchor="end" fill="{c["green"]}" font-size="10">TODAY</text>')
+    return finish(svg)
+
+
+def make_holdings(user: dict, dark: bool) -> str:
+    repos = user["repositories"]["nodes"][:7]
+    h = 94 + max(1, len(repos)) * 56
+    svg, c = frame(960, h, "OPEN POSITIONS · PUBLIC REPOSITORIES", "SORTED BY LAST TRADE / PUSH", dark)
+    svg.append(f'<text x="30" y="78" class="muted" font-size="10">SYMBOL / PROJECT</text><text x="524" y="78" class="muted" font-size="10">SECTOR</text><text x="718" y="78" class="muted" font-size="10">STARS</text><text x="920" y="78" text-anchor="end" class="muted" font-size="10">LAST ACTIVITY</text>')
+    now = dt.datetime.now(dt.timezone.utc)
+    if not repos:
+        svg.append(f'<text x="30" y="124" fill="{c["fg"]}" font-size="14">No public holdings reported.</text>')
+    for i, repo in enumerate(repos):
+        y = 105 + i * 56
+        raw = repo.get("pushedAt")
+        pushed = dt.datetime.fromisoformat(raw.replace("Z", "+00:00")) if raw else now
+        age = max(0, (now.date() - pushed.date()).days)
+        recency = "TODAY" if age == 0 else (f"{age}D AGO" if age < 30 else f"{age//30}MO AGO")
+        state, accent = ("ACTIVE", c["green"]) if age < 30 else (("WATCH", c["amber"]) if age < 180 else ("HOLD", c["muted"]))
+        language = (repo.get("primaryLanguage") or {}).get("name") or "MIXED"
+        lang_color = (repo.get("primaryLanguage") or {}).get("color") or c["cyan"]
+        symbol = "".join(ch for ch in repo["name"].upper() if ch.isalnum())[:8]
+        svg.append(f'<path d="M25 {y-18}H935" stroke="{c["line"]}"/><text x="30" y="{y}" fill="{c["cyan"]}" font-size="11" font-weight="700">${e(symbol)}</text><text x="116" y="{y}" fill="{c["fg"]}" font-size="14" font-weight="650">{e(short(repo["name"], 36))}</text><text x="116" y="{y+17}" fill="{c["muted"]}" font-size="10">{e(short(repo.get("description") or "Independent build", 58))}</text><circle cx="529" cy="{y-4}" r="4" fill="{e(lang_color)}"/><text x="541" y="{y}" fill="{c["fg"]}" font-size="11">{e(language)}</text><text x="718" y="{y}" fill="{c["amber"]}" font-size="12">★ {repo["stargazerCount"]}</text><text x="823" y="{y}" fill="{accent}" font-size="10">{state}</text><text x="920" y="{y}" text-anchor="end" fill="{c["muted"]}" font-size="10">{recency}</text>')
+    return finish(svg)
+
+
+def make_tape(user: dict, dark: bool) -> str:
+    repos = user["repositories"]["nodes"][:10]
+    svg, c = frame(960, 116, "LIVE TICKER · HOLDINGS TAPE", "PROJECTS / STARS / PUSH ACTIVITY", dark)
+    items = []
+    for repo in repos:
+        symbol = "".join(ch for ch in repo["name"].upper() if ch.isalnum())[:8] or "REPO"
+        change = "+" if repo["stargazerCount"] > 0 else "·"
+        items.append(f'${symbol}   {change}{repo["stargazerCount"]} ★')
+    label = "     ◆     ".join(items) or "$ANKIT · BUILDING IN PUBLIC"
+    width = max(420, len(label) * 7)
+    travel = width + 80
+    clip = "tape-" + ("dark" if dark else "light")
+    svg.append(f'<defs><clipPath id="{clip}"><rect x="27" y="66" width="906" height="34" rx="5"/></clipPath></defs><rect x="26" y="64" width="908" height="38" rx="6" fill="{c["panel"]}" stroke="{c["line"]}"/><g clip-path="url(#{clip})"><g class="tape" style="--distance:-{travel}px">')
+    for x in (35, 35 + travel):
+        svg.append(f'<text x="{x}" y="88" fill="{c["green"]}" font-size="13" font-weight="700">{e(label)}</text>')
+    svg.append('</g></g>')
+    return finish(svg)
+
+
+def make_activity(user: dict, dark: bool) -> str:
+    _, weeks, annual = contribution_data(user)
+    weeks = weeks[-26:]
+    totals = [sum(day["contributionCount"] for day in week["contributionDays"]) for week in weeks]
+    maximum = max(totals, default=1) or 1
+    current = totals[-1] if totals else 0
+    prior = totals[-2] if len(totals) > 1 else 0
+    delta = current - prior
+    sign = "+" if delta >= 0 else "−"
+    svg, c = frame(960, 264, "TRADING VOLUME · CONTRIBUTIONS", "WEEKLY ACTIVITY / 26 WEEKS", dark)
+    svg.append(f'<text x="30" y="93" fill="{c["fg"]}" font-size="27" font-weight="750">{annual:,}</text><text x="30" y="113" class="muted" font-size="10">TOTAL PRINTS · LAST 12M</text><text x="30" y="159" fill="{c["cyan"]}" font-size="20" font-weight="700">{current:,}</text><text x="30" y="179" class="muted" font-size="10">THIS WEEK</text><text x="30" y="220" fill="{c["green"] if delta >= 0 else c["red"]}" font-size="13">{sign}{abs(delta):,} VS PRIOR WEEK</text>')
+    x0, y0, width, height = 300, 79, 624, 137
+    step = width / max(1, len(totals))
+    for i in range(4):
+        y = y0 + i * height / 3
+        svg.append(f'<path d="M{x0} {y:.1f}H{x0+width}" stroke="{c["line"]}" stroke-dasharray="3 7"/>')
+    for i, value in enumerate(totals):
+        bar_h = max(2, value / maximum * (height - 8))
+        bw = max(5, step * .55)
+        x = x0 + i * step + (step-bw)/2
+        color = c["green"] if i == len(totals)-1 or value >= (totals[i-1] if i else 0) else c["red"]
+        svg.append(f'<rect x="{x:.1f}" y="{y0+height-bar_h:.1f}" width="{bw:.1f}" height="{bar_h:.1f}" rx="2" fill="{color}" opacity=".88"/>')
+    svg.append(f'<text x="300" y="240" class="muted" font-size="10">26 WEEKS AGO</text><text x="924" y="240" text-anchor="end" class="muted" font-size="10">CURRENT</text>')
+    return finish(svg)
+
+
+def make_sectors(user: dict, dark: bool) -> str:
+    repos = user["repositories"]["nodes"]
+    sectors, colors = language_data(repos)
+    leaders = sectors.most_common(6)
+    total = sum(sectors.values()) or 1
+    svg, c = frame(960, 108 + max(1, len(leaders)) * 36, "SECTOR ALLOCATION · LANGUAGE MIX", "PUBLIC REPOSITORY BYTES / TOP 6", dark)
+    if not leaders:
+        svg.append(f'<text x="30" y="96" fill="{c["muted"]}" font-size="12">Language data will appear when repositories report source bytes.</text>')
+    for index, (name, size) in enumerate(leaders):
+        y = 83 + index * 36
+        pct = size / total
+        color = colors.get(name, c["cyan"])
+        svg.append(f'<circle cx="34" cy="{y-4}" r="4" fill="{e(color)}"/><text x="48" y="{y}" fill="{c["fg"]}" font-size="12" font-weight="650">{e(name)}</text><rect x="218" y="{y-13}" width="540" height="10" rx="5" fill="{c["line"]}"/><rect x="218" y="{y-13}" width="{max(3,540*pct):.1f}" height="10" rx="5" fill="{e(color)}"/><text x="922" y="{y}" text-anchor="end" fill="{c["muted"]}" font-size="11">{pct*100:.1f}%</text>')
+    return finish(svg)
 
 
 def main() -> None:
     user = fetch()
     OUT.mkdir(parents=True, exist_ok=True)
-    for variant, dark in (("dark", True), ("light", False)):
-        path = OUT / f"profile-{variant}.svg"
-        path.write_text(build(user, dark) + "\n", encoding="utf-8")
-        print(f"wrote {path}")
-
-
+    makers = {"profile": make_about, "chart": make_chart, "holdings": make_holdings,
+              "tape": make_tape, "volume": make_activity, "sectors": make_sectors}
+    for theme, dark in (("dark", True), ("light", False)):
+        for name, maker in makers.items():
+            path = OUT / f"{name}-{theme}.svg"
+            path.write_text(maker(user, dark), encoding="utf-8")
+            print(f"wrote {path}")
 if __name__ == "__main__":
     main()
