@@ -1,73 +1,140 @@
-<div align="center">
+<table>
+  <tr>
+    <td width="20%" align="center" valign="middle">
+      <img src="https://avatars.githubusercontent.com/u/255706228?v=4" alt="Ankit Khatri KC" width="132" />
+    </td>
+    <td valign="middle">
+      <h1>Ankit Khatri KC</h1>
+      <p><strong>Developer building useful software for Nepal and beyond.</strong></p>
+      <p>Kathmandu, Nepal · CSIT student · Full-stack & Android</p>
+      <p>
+        <a href="https://ankitak.com.np">Website</a> &nbsp;·&nbsp;
+        <a href="mailto:ankitkhatrik6@gmail.com">Email</a> &nbsp;·&nbsp;
+        <a href="https://github.com/ankitkhatrik6?tab=repositories">Repositories</a>
+      </p>
+    </td>
+  </tr>
+</table>
 
-# Ankit Khatri KC
+I like taking a real-world annoyance and turning it into a product: tools for students and local businesses, Nepal-focused data, and apps that are fun to use. My work spans web, Android, APIs, and interactive simulations.
 
-**Software developer building useful products, tools, and data projects.**
+## Currently building · AUREN
 
-Kathmandu, Nepal · CSIT student · Open source
-
-[Website](https://ankitak.com.np) &nbsp;·&nbsp; [GitHub](https://github.com/ankitkhatrik6) &nbsp;·&nbsp; [Activity](https://github.com/ankitkhatrik6?tab=activity) &nbsp;·&nbsp; [Email](mailto:ankitkhatrik6@gmail.com)
-
-</div>
-
----
-
-## About
-
-I build across full-stack web, native Android, and developer tooling. Most projects start with a practical problem—often around Nepal, university workflows, or everyday software—and grow into tools other people can use.
-
-**Currently working on:** [AUREN](https://github.com/ankitkhatrik6/auren-apk), a native Android music player built with Kotlin and Jetpack Compose.
+<table>
+  <tr>
+    <td width="18%" align="center" valign="middle">
+      <a href="https://github.com/ankitkhatrik6/auren-apk">
+        <img src="assets/projects/auren-mark.png" alt="AUREN app mark" width="108" />
+      </a>
+    </td>
+    <td valign="middle">
+      <h3>A native Android music player</h3>
+      <p>AUREN builds a soundtrack for the journey, with a focused Android experience written in Kotlin and Jetpack Compose.</p>
+      <p><code>Kotlin</code> &nbsp; <code>Jetpack Compose</code> &nbsp; <code>Android</code></p>
+      <a href="https://github.com/ankitkhatrik6/auren-apk">Source</a> &nbsp;·&nbsp;
+      <a href="https://github.com/ankitkhatrik6/auren-apk/releases">Releases</a>
+    </td>
+  </tr>
+</table>
 
 ## Selected work
 
-### [AUREN](https://github.com/ankitkhatrik6/auren-apk)
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ankitkhatrik6/KhajaPOS">
+        <img src="assets/projects/khajapos-dashboard.jpg" alt="KhajaPOS operational dashboard" width="100%" />
+      </a>
+      <h3><a href="https://github.com/ankitkhatrik6/KhajaPOS">KhajaPOS</a></h3>
+      <p>Restaurant point of sale, inventory, and billing, available as a web app and Linux desktop app.</p>
+      <p><code>PHP</code> · <code>Laravel</code> · <code>MySQL / MariaDB</code></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ankitkhatrik6/nepsehub">
+        <img src="assets/projects/nepsehub-terminal.jpg" alt="NEPSEHub market summary in the terminal" width="100%" />
+      </a>
+      <h3><a href="https://github.com/ankitkhatrik6/nepsehub">nepsehub</a></h3>
+      <p>Typed library and CLI for real-time and historical Nepal Stock Exchange data, from quotes to market movers.</p>
+      <p><code>TypeScript</code> · <code>Node.js</code> · <a href="https://www.npmjs.com/package/nepsehub">npm</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ankitkhatrik6/LoveStream">
+        <img src="assets/projects/lovestream-preview.jpg" alt="LoveStream synchronized watch party preview" width="100%" />
+      </a>
+      <h3><a href="https://github.com/ankitkhatrik6/LoveStream">LoveStream</a></h3>
+      <p>A two-person YouTube watch party with synchronized playback, live chat, and peer-to-peer video calls.</p>
+      <p><code>React</code> · <code>TypeScript</code> · <code>WebSockets</code> · <code>WebRTC</code></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ankitkhatrik6/tu-coverify">
+        <img src="assets/projects/tu-coverify-preview.jpg" alt="TU Coverify report cover and index preview" width="100%" />
+      </a>
+      <h3><a href="https://github.com/ankitkhatrik6/tu-coverify">TU Coverify</a></h3>
+      <p>Print-ready TU lab report covers and indexes, with live preview and export to PDF, DOCX, images, or Typst.</p>
+      <p><code>Next.js</code> · <code>TypeScript</code> · <code>Typst</code></p>
+    </td>
+  </tr>
+</table>
 
-A native Android music player designed to build a soundtrack for the journey. [View releases](https://github.com/ankitkhatrik6/auren-apk/releases)
+## Nepal-focused tools
 
-`Kotlin` · `Jetpack Compose` · `Android`
+<table>
+  <tr>
+    <td width="45%" valign="middle">
+      <a href="https://github.com/ankitkhatrik6/tu-notifier">
+        <img src="assets/projects/tu-notifier-banner.jpg" alt="TU Notifier" width="100%" />
+      </a>
+    </td>
+    <td valign="middle">
+      <h3>Tribhuvan University toolkit</h3>
+      <p><a href="https://github.com/ankitkhatrik6/tu-scraper">tu-scraper</a> collects notices from nine official portals. <a href="https://github.com/ankitkhatrik6/tu-notifier">tu-notifier</a> delivers them to Discord with search and PDF previews.</p>
+      <p><code>TypeScript</code> · <code>Node.js</code> · <code>Discord</code></p>
+      <h3><a href="https://github.com/ankitkhatrik6/nepgeo">nepgeo</a></h3>
+      <p>Typed Nepal geography data and utilities: provinces, districts, local levels, wards, postal codes, and GeoJSON.</p>
+      <p><code>TypeScript</code> · <code>GeoJSON</code></p>
+    </td>
+  </tr>
+</table>
 
-### [KhajaPOS](https://github.com/ankitkhatrik6/KhajaPOS)
+## Other experiments
 
-A restaurant point-of-sale, inventory, and billing system, with web and Linux desktop versions.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/ankitkhatrik6/8085-kit">
+        <img src="assets/projects/8085-kit-preview.jpg" alt="8085-kit microprocessor trainer simulator" width="100%" />
+      </a>
+      <h3><a href="https://github.com/ankitkhatrik6/8085-kit">8085-kit</a></h3>
+      <p>Browser-based 8085 trainer simulator with assembly, experiments, registers, and memory inspection.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3><a href="https://github.com/ankitkhatrik6/sajilo-alert">sajilo-alert</a></h3>
+      <p>Accessible, zero-dependency JavaScript alert utility. <a href="https://www.npmjs.com/package/sajilo-alert">Published on npm</a>.</p>
+      <h3><a href="https://github.com/ankitkhatrik6/tu-compiler">TU Compiler</a></h3>
+      <p>Browser-based C/C++ programming and execution simulator for university lab work.</p>
+      <h3><a href="https://github.com/ankitkhatrik6/GitHouse">GitHouse</a></h3>
+      <p>A stateless house illustration generated from GitHub activity.</p>
+      <h3><a href="https://github.com/ankitkhatrik6/FlappyBird">FlappyBird</a></h3>
+      <p>A self-contained Python and Tkinter arcade game.</p>
+    </td>
+  </tr>
+</table>
 
-`PHP` · `Laravel` · `MySQL / MariaDB`
+## Toolkit
 
-### [nepsehub](https://github.com/ankitkhatrik6/nepsehub)
+<p>
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/PHP-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP" />
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React" />
+  <img src="https://img.shields.io/badge/Next.js-111111?style=flat-square&logo=next.js&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Laravel-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel" />
+  <img src="https://img.shields.io/badge/Jetpack_Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
+</p>
 
-A TypeScript library and CLI for real-time and historical Nepal Stock Exchange data, including quotes, market summaries, history, and movers. [npm](https://www.npmjs.com/package/nepsehub)
-
-`TypeScript` · `Node.js` · `CLI`
-
-### [TU Coverify](https://github.com/ankitkhatrik6/tu-coverify)
-
-Generates print-ready Tribhuvan University lab report covers and indexes with a live preview and exports to PDF, DOCX, PNG, JPG, and Typst.
-
-`TypeScript` · `Next.js` · `Typst`
-
-### [LoveStream](https://github.com/ankitkhatrik6/LoveStream)
-
-A private two-person YouTube watch party with synchronized playback, live chat, and peer-to-peer video calls. [Open app](https://lovestream.ankitak.com.np)
-
-`React` · `TypeScript` · `WebSockets` · `WebRTC`
-
-### [Nepal open data tools](https://github.com/ankitkhatrik6/nepgeo)
-
-[nepgeo](https://github.com/ankitkhatrik6/nepgeo) provides typed access to Nepal’s provinces, districts, local levels, wards, postal codes, and GeoJSON. The [TU scraper](https://github.com/ankitkhatrik6/tu-scraper) collects notices from nine official portals; [TU Notifier](https://github.com/ankitkhatrik6/tu-notifier) brings them to Discord.
-
-`TypeScript` · `GeoJSON` · `Node.js`
-
-## More projects
-
-- [sajilo-alert](https://github.com/ankitkhatrik6/sajilo-alert) — accessible, zero-dependency JavaScript alert utility. [npm](https://www.npmjs.com/package/sajilo-alert)
-- [tu-compiler](https://github.com/ankitkhatrik6/tu-compiler) — browser-based C/C++ programming and execution simulator for university lab work.
-- [8085-kit](https://github.com/ankitkhatrik6/8085-kit) — interactive 8085 trainer simulator with assembly, registers, and memory.
-- [GitHouse](https://github.com/ankitkhatrik6/GitHouse) — a stateless house visualization generated from GitHub activity.
-- [FlappyBird](https://github.com/ankitkhatrik6/FlappyBird) — a self-contained Python and Tkinter arcade game.
-
-## Tools I use
-
-**Languages** · TypeScript, JavaScript, Kotlin, PHP, Python, C/C++
-
-**Frameworks** · React, Next.js, Node.js, Laravel, Jetpack Compose
-
-**Other** · MySQL/MariaDB, WebSockets, WebRTC, Typst, GeoJSON
+<div align="center">
+  <sub>Independent projects · Open source · Kathmandu, Nepal</sub>
+</div>
