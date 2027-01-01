@@ -38,8 +38,6 @@ I'm a BSc CSIT student in Kathmandu who likes building in the open: Android apps
 ### [KhajaPOS](https://github.com/ankitkhatrik6/KhajaPOS) · one system for the restaurant counter
 `Laravel 12` `PHP 8.2` `MySQL/MariaDB`
 
-<img src="assets/projects/khajapos-dashboard.jpg" alt="KhajaPOS dashboard" width="100%">
-
 - **Operations:** billing, raw-material stock with low-stock alerts, and sales and profit reporting in NPR.
 - **Access control:** separate admin, cashier and stock manager roles.
 - **Delivery:** runs in the browser or installs on Debian/Ubuntu from a `.deb` package.
